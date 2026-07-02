@@ -1,0 +1,19 @@
+Gold
+Labradorite
+Malachite
+Mica
+Nickel
+Potash
+Pyrite
+Silica
+Sulfur
+Uranium
+Vanadium
+calcite
+copper
+feldspar
+lapis lazuli
+platinum
+quartz
+silver
+zinc

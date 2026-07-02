@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GeoLens — Rock & Mineral Classifier</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── LOADING OVERLAY ── -->
+<div id="loading-overlay">
+  <div class="loader-ring"></div>
+  <div class="loader-text" id="loading-text">Working…</div>
+</div>
+
+<!-- ── HEADER ── -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-gem">&#129704;</div>
+    <span class="logo-wordmark">GeoLens</span>
+  </a>
+  <div class="header-right">
+    <div class="status-pill">
+      <div class="status-dot loading" id="status-dot"></div>
+      <span id="status-text">Checking server…</span>
+    </div>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle light/dark mode">
+      🌙
+    </button>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- Error -->
+  <div id="model-error" class="fade-up">
+    <span style="font-size:1.3rem;flex-shrink:0">❌</span>
+    <p id="model-error-msg"></p>
+  </div>
+
+  <!-- Step 1: specimen type -->
+  <section class="fade-up fade-up-d1">
+    <div class="section-eyebrow">Specimen class</div>
+    <div class="mode-grid">
+      <button class="mode-card rock" id="mode-rock" onclick="selectCategory('rock')">
+        <span class="mode-check">✓</span>
+        <span class="mode-icon">🪨</span>
+        <div class="mode-title">Rock</div>
+        <div class="mode-desc">Igneous, sedimentary &amp; metamorphic samples</div>
+      </button>
+      <button class="mode-card mineral" id="mode-mineral" onclick="selectCategory('mineral')">
+        <span class="mode-check">✓</span>
+        <span class="mode-icon">💎</span>
+        <div class="mode-title">Mineral</div>
+        <div class="mode-desc">Crystalline &amp; gem-grade specimens</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- Step 2: input card -->
+  <div class="card fade-up fade-up-d2" id="input-card" style="display:none">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('upload',this)">
+        <span class="tab-icon">📁</span> Upload Image
+      </button>
+      <button class="tab" onclick="switchTab('camera',this)">
+        <span class="tab-icon">📷</span> Camera
+      </button>
+    </div>
+    <div class="tab-content">
+
+      <!-- Upload -->
+      <div id="tab-upload" class="tab-panel active">
+        <div id="drop-zone">
+          <input type="file" accept="image/*" id="file-input" onchange="handleFile(event)"/>
+          <div class="drop-icon">🪨</div>
+          <div class="drop-title">Drop your specimen photo here</div>
+          <div class="drop-sub">or click anywhere to browse</div>
+          <div class="drop-formats">
+            <span class="fmt-tag">JPG</span>
+            <span class="fmt-tag">PNG</span>
+            <span class="fmt-tag">WEBP</span>
+          </div>
+        </div>
+        <div id="preview-wrap">
+          <img id="preview-img" alt="Preview"/>
+          <div class="preview-overlay">
+            <button class="change-btn" onclick="resetUpload()">✕ Change image</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera -->
+      <div id="tab-camera" class="tab-panel">
+        <div id="camera-placeholder">
+          <span class="cam-big-icon">📷</span>
+          <div style="font-weight:600;margin-bottom:6px;">Use your device camera</div>
+          <div style="font-size:.83rem;color:var(--muted);">Works best in good lighting — try to fill the frame with the specimen</div>
+        </div>
+        <video id="camera-video" autoplay playsinline></video>
+        <img id="captured-img" alt="Captured"/>
+        <canvas id="camera-canvas"></canvas>
+        <div class="camera-controls">
+          <button class="btn btn-ghost" id="cam-start-btn" onclick="startCamera()">▶ Start Camera</button>
+          <button class="btn btn-primary" id="cam-snap-btn" onclick="capturePhoto()" disabled>📸 Capture</button>
+          <button class="btn btn-ghost" id="cam-retake-btn" onclick="retakePhoto()" style="display:none">↩ Retake</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Classify CTA -->
+    <div style="padding:0 24px 24px;">
+      <button class="btn btn-primary" id="classify-btn" onclick="classify()" disabled>
+        🔍 Classify Specimen
+      </button>
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div id="results-section">
+
+    <!-- Low confidence -->
+    <div id="low-conf-warn" class="hidden">
+      <span style="font-size:1.2rem;flex-shrink:0">⚠️</span>
+      <p>Confidence is below 80% — try a clearer photo in better lighting, or capture a different angle of the same sample.</p>
+    </div>
+
+    <!-- Bars -->
+    <div class="card bars-card fade-up-d1">
+      <div class="result-header">
+        <div class="result-heading">Prediction breakdown</div>
+        <div class="top-badge" id="top-badge"></div>
+      </div>
+      <div id="bars-container"></div>
+    </div>
+
+    <!-- Spotlight info card -->
+    <div class="card spotlight-card fade-up-d2">
+      <div class="spotlight-glow"></div>
+      <div class="spotlight-body">
+        <div class="spotlight-eyebrow">Identified sample</div>
+        <div class="spotlight-name" id="info-name"></div>
+        <div><span class="spotlight-type" id="info-type"></span></div>
+        <div class="spotlight-desc" id="info-desc">Fetching field-guide notes…</div>
+        <div class="props-grid" id="props-grid"></div>
+        <div class="uses-section">
+          <div class="uses-label">Common uses</div>
+          <div class="tags" id="tags-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

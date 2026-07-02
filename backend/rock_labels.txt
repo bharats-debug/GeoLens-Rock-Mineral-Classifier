@@ -1,0 +1,23 @@
+Anorthosite
+Basalt
+Coal
+Dacite
+Dunite
+Granite
+Granodiorite
+Limestone
+Marble
+Pegmatite
+Phosphate
+Quartzite
+Rhyolite
+Sandstone
+Schists
+chalk
+diorite
+obsidian
+olivine basalt
+pumice
+skarn
+slate
+syenite
