@@ -374,14 +374,6 @@ main{
   animation:fadeUp .45s var(--ease);
 }
 
-#low-conf-warn{
-  padding:16px 20px;border-radius:var(--r-md);
-  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);
-  display:flex;gap:12px;align-items:flex-start;
-}
-#low-conf-warn.hidden{display:none!important;}
-#low-conf-warn p{font-size:.85rem;color:#FCD34D;line-height:1.6;}
-
 .bars-card{padding:24px;}
 .result-header{
   display:flex;align-items:center;justify-content:space-between;

@@ -176,8 +176,6 @@ function showResults(result) {
   badge.textContent = pct + '% ' + top.name;
   badge.className = 'top-badge ' + (pct >= 80 ? 'badge-high' : pct >= 50 ? 'badge-med' : 'badge-low');
 
-  document.getElementById('low-conf-warn').classList.toggle('hidden', !isLow);
-
   const cont = document.getElementById('bars-container');
   cont.innerHTML = '';
   candidates.forEach((c, i) => {
